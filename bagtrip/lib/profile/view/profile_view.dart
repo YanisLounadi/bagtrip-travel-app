@@ -13,6 +13,7 @@ import 'package:bagtrip/l10n/app_localizations.dart';
 import 'package:bagtrip/models/recent_booking.dart';
 import 'package:bagtrip/navigation/route_definitions.dart';
 import 'package:bagtrip/profile/bloc/user_profile_bloc.dart';
+import 'package:bagtrip/profile/widgets/email_verification_banner.dart';
 import 'package:bagtrip/profile/widgets/profile_delete_account_tile.dart';
 import 'package:bagtrip/profile/widgets/profile_header_card.dart';
 import 'package:bagtrip/profile/widgets/profile_menu_group_card.dart';
@@ -79,6 +80,10 @@ class _ProfileLoadedContent extends StatelessWidget {
           memberSince: memberSince,
         ),
         children: [
+          // Self-collapses once the email is verified, so it costs nothing
+          // when not needed. Stays at the top of the scroll area so the
+          // verification nudge isn't buried below the menu.
+          const EmailVerificationBanner(),
           ProfileSectionLabel(label: l10n.profileSectionMyAccount),
           ProfileMenuGroupCard(
             children: [
