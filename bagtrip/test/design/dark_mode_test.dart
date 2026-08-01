@@ -187,6 +187,30 @@ void main() {
       );
     });
 
+    test('home header resolvers return distinct dark variants', () {
+      expect(
+        AppColors.homeHeaderBackgroundOf(Brightness.dark),
+        isNot(AppColors.homeHeaderBackgroundOf(Brightness.light)),
+      );
+      expect(
+        AppColors.homeHeaderForegroundOf(Brightness.dark),
+        isNot(AppColors.homeHeaderForegroundOf(Brightness.light)),
+      );
+      expect(
+        AppColors.homeHeaderMutedOf(Brightness.dark),
+        isNot(AppColors.homeHeaderMutedOf(Brightness.light)),
+      );
+      // Dark keeps the historical navy header; light must NOT be navy anymore.
+      expect(
+        AppColors.homeHeaderBackgroundOf(Brightness.dark),
+        AppColors.primaryDark,
+      );
+      expect(
+        AppColors.homeHeaderBackgroundOf(Brightness.light),
+        isNot(AppColors.primaryDark),
+      );
+    });
+
     test('budget ring resolvers return distinct dark variants', () {
       expect(
         AppColors.budgetTransportOf(Brightness.dark),

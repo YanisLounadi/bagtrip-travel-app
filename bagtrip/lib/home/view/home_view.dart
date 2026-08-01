@@ -2,8 +2,8 @@ import 'package:bagtrip/components/app_snackbar.dart';
 import 'package:bagtrip/components/error_view.dart';
 import 'package:bagtrip/components/loading_view.dart';
 import 'package:bagtrip/design/app_animations.dart';
+import 'package:bagtrip/design/app_colors.dart';
 import 'package:bagtrip/design/app_haptics.dart';
-import 'package:bagtrip/gen/colors.gen.dart';
 import 'package:bagtrip/home/bloc/home_bloc.dart';
 import 'package:bagtrip/home/view/active_trip_home_view.dart';
 import 'package:bagtrip/home/view/idle_home_view.dart';
@@ -126,15 +126,21 @@ class _HomeViewState extends State<HomeView> {
         );
 
         final immersiveHome = _extendsBehindStatusBar(homeState);
+        final brightness = Theme.of(context).brightness;
+        // Status bar icons must contrast with the header zone: light icons on
+        // the dark navy header, dark icons on the light one.
+        final overlayStyle = brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: immersiveHome
-              ? SystemUiOverlayStyle.light.copyWith(
-                  statusBarColor: Colors.transparent,
-                )
-              : SystemUiOverlayStyle.dark,
+              ? overlayStyle.copyWith(statusBarColor: Colors.transparent)
+              : overlayStyle,
           child: Scaffold(
-            backgroundColor: immersiveHome ? ColorName.primaryDark : null,
+            backgroundColor: immersiveHome
+                ? AppColors.homeHeaderBackgroundOf(brightness)
+                : null,
             body: immersiveHome ? stack : SafeArea(child: stack),
           ),
         );

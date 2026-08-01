@@ -14,7 +14,8 @@ class CreateTripCard extends StatefulWidget {
   final bool isFirstTrip;
   final String? subtitle;
 
-  /// Soft white glow when the card sits on the dark home top zone (empty state).
+  /// Soft white glow when the card sits on the home top zone (empty state).
+  /// Only applied in dark mode — the light header uses the regular shadow.
   final bool lightShadow;
 
   const CreateTripCard({
@@ -56,6 +57,7 @@ class _CreateTripCardState extends State<CreateTripCard>
     final l10n = AppLocalizations.of(context)!;
     final brightness = Theme.of(context).brightness;
     final isDark = brightness == Brightness.dark;
+    final useLightShadow = widget.lightShadow && isDark;
 
     return GestureDetector(
       onTapDown: (_) => _pressController.forward(),
@@ -70,13 +72,13 @@ class _CreateTripCardState extends State<CreateTripCard>
         child: Container(
           decoration: BoxDecoration(
             borderRadius: AppRadius.large28,
-            border: widget.lightShadow
+            border: useLightShadow
                 ? Border.all(
                     color: Colors.white.withValues(alpha: 0.32),
                     width: 2,
                   )
                 : null,
-            boxShadow: widget.lightShadow
+            boxShadow: useLightShadow
                 ? [
                     BoxShadow(
                       color: Colors.white.withValues(alpha: 0.14),

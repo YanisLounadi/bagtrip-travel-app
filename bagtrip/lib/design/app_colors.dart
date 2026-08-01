@@ -158,6 +158,19 @@ class AppColors {
       ? surface.withValues(alpha: 0.72)
       : primaryTrueDark.withValues(alpha: 0.6);
 
+  /// Home header zone (greeting + hero) — navy in dark, soft brand tint in
+  /// light so the home no longer reads as forced dark mode.
+  static Color homeHeaderBackgroundOf(Brightness b) =>
+      b == Brightness.dark ? primaryDark : primaryLight;
+
+  /// Primary text sitting directly on [homeHeaderBackgroundOf].
+  static Color homeHeaderForegroundOf(Brightness b) =>
+      b == Brightness.dark ? surface : primaryTrueDark;
+
+  /// Muted text sitting directly on [homeHeaderBackgroundOf].
+  static Color homeHeaderMutedOf(Brightness b) =>
+      homeHeaderForegroundOf(b).withValues(alpha: 0.72);
+
   // --- Text resolvers (brightness-aware) ---
   static Color textSecondaryOf(Brightness b) =>
       b == Brightness.dark ? textSecondaryDark : textSecondary;

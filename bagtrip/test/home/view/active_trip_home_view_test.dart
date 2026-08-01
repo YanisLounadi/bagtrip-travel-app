@@ -64,18 +64,28 @@ void main() {
   }
 
   group('ActiveTripHomeView', () {
-    testWidgets('uses two-zone layout with primaryDark background', (
+    testWidgets('uses two-zone layout with brightness-aware background', (
       tester,
     ) async {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeTwoZoneLayout), findsOneWidget);
+      // Default test theme is light: the header zone must follow the light
+      // resolver instead of the historical hardcoded navy.
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is ColoredBox &&
+              w.color == AppColors.homeHeaderBackgroundOf(Brightness.light),
+        ),
+        findsWidgets,
+      );
       expect(
         find.byWidgetPredicate(
           (w) => w is ColoredBox && w.color == ColorName.primaryDark,
         ),
-        findsWidgets,
+        findsNothing,
       );
     });
 

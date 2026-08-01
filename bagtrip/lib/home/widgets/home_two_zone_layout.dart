@@ -2,11 +2,11 @@ import 'package:bagtrip/components/bottom_tab_bar.dart';
 import 'package:bagtrip/core/platform/adaptive_platform.dart';
 import 'package:bagtrip/design/app_colors.dart';
 import 'package:bagtrip/design/tokens.dart';
-import 'package:bagtrip/gen/colors.gen.dart';
 import 'package:bagtrip/home/widgets/home_greeting_header.dart';
 import 'package:flutter/material.dart';
 
-/// Home screen layout: [ColorName.primaryDark] top zone + rounded bottom sheet.
+/// Home screen layout: brightness-aware top zone
+/// ([AppColors.homeHeaderBackgroundOf]) + rounded bottom sheet.
 class HomeTwoZoneLayout extends StatelessWidget {
   const HomeTwoZoneLayout({
     super.key,
@@ -32,9 +32,8 @@ class HomeTwoZoneLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sheetColor = AppColors.profileSheetBackgroundOf(
-      Theme.of(context).brightness,
-    );
+    final brightness = Theme.of(context).brightness;
+    final sheetColor = AppColors.profileSheetBackgroundOf(brightness);
     final topInset = includeTopSafeArea
         ? MediaQuery.paddingOf(context).top + AppSpacing.space16
         : AppSpacing.space24;
@@ -87,7 +86,7 @@ class HomeTwoZoneLayout extends StatelessWidget {
     );
 
     return ColoredBox(
-      color: ColorName.primaryDark,
+      color: AppColors.homeHeaderBackgroundOf(brightness),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final slivers = <Widget>[SliverToBoxAdapter(child: header)];

@@ -5,6 +5,7 @@ import 'package:bagtrip/core/app_error.dart';
 import 'package:bagtrip/core/result.dart';
 import 'package:bagtrip/core/cache/cache_service.dart';
 import 'package:bagtrip/core/cache/connectivity_service.dart';
+import 'package:bagtrip/core/cache/offline_write_queue.dart';
 import 'package:bagtrip/models/trip.dart';
 import 'package:bagtrip/repositories/repositories.dart';
 import 'package:bagtrip/service/agent_service.dart';
@@ -54,6 +55,8 @@ class MockTravelerRepository extends Mock implements TravelerRepository {}
 class MockSubscriptionRepository extends Mock
     implements SubscriptionRepository {}
 
+class MockHomeRepository extends Mock implements HomeRepository {}
+
 // Services
 class MockStorageService extends Mock implements StorageService {}
 
@@ -77,6 +80,10 @@ class MockOnboardingStorage extends Mock implements OnboardingStorage {}
 
 class MockAgentService extends Mock implements AgentService {}
 
+class MockOfflineWriteQueue extends Mock implements OfflineWriteQueue {}
+
+class _FakePendingWriteOperation extends Fake implements PendingWriteOperation {}
+
 // ─── Container ──────────────────────────────────────────────────────────────
 
 class MockContainer {
@@ -97,6 +104,7 @@ class MockContainer {
   final MockProfileRepository profile;
   final MockTravelerRepository traveler;
   final MockSubscriptionRepository subscription;
+  final MockHomeRepository home;
 
   // Services
   final MockStorageService storage;
@@ -109,6 +117,7 @@ class MockContainer {
   final MockPostTripDismissalStorage dismissalStorage;
   final MockOnboardingStorage onboardingStorage;
   final MockAgentService agentService;
+  final MockOfflineWriteQueue offlineQueue;
 
   MockContainer({
     required this.auth,
@@ -127,6 +136,7 @@ class MockContainer {
     required this.profile,
     required this.traveler,
     required this.subscription,
+    required this.home,
     required this.storage,
     required this.apiClient,
     required this.cache,
@@ -137,6 +147,7 @@ class MockContainer {
     required this.dismissalStorage,
     required this.onboardingStorage,
     required this.agentService,
+    required this.offlineQueue,
   });
 }
 
@@ -148,6 +159,8 @@ void registerE2eFallbackValues() {
   registerFallbackValue(const UnknownError('fallback'));
   registerFallbackValue(StackTrace.empty);
   registerFallbackValue(<String, dynamic>{});
+  registerFallbackValue(_FakePendingWriteOperation());
+  registerFallbackValue((Map<String, dynamic> _) async => true);
 }
 
 Future<MockContainer> setupTestServiceLocator() async {
@@ -170,6 +183,7 @@ Future<MockContainer> setupTestServiceLocator() async {
     profile: MockProfileRepository(),
     traveler: MockTravelerRepository(),
     subscription: MockSubscriptionRepository(),
+    home: MockHomeRepository(),
     storage: MockStorageService(),
     apiClient: MockApiClient(),
     cache: MockCacheService(),
@@ -180,6 +194,7 @@ Future<MockContainer> setupTestServiceLocator() async {
     dismissalStorage: MockPostTripDismissalStorage(),
     onboardingStorage: MockOnboardingStorage(),
     agentService: MockAgentService(),
+    offlineQueue: MockOfflineWriteQueue(),
   );
 
   // Layer 1: Leaf services
@@ -194,6 +209,7 @@ Future<MockContainer> setupTestServiceLocator() async {
   getIt.registerLazySingleton<CrashlyticsService>(() => mocks.crashlytics);
   getIt.registerLazySingleton<CacheService>(() => mocks.cache);
   getIt.registerLazySingleton<ConnectivityService>(() => mocks.connectivity);
+  getIt.registerLazySingleton<OfflineWriteQueue>(() => mocks.offlineQueue);
 
   // Layer 2: ApiClient
   getIt.registerLazySingleton<ApiClient>(() => mocks.apiClient);
@@ -218,6 +234,7 @@ Future<MockContainer> setupTestServiceLocator() async {
   getIt.registerLazySingleton<AiRepository>(() => mocks.ai);
   getIt.registerLazySingleton<TransportRepository>(() => mocks.transport);
   getIt.registerLazySingleton<WeatherRepository>(() => mocks.weather);
+  getIt.registerLazySingleton<HomeRepository>(() => mocks.home);
 
   // Layer 5: Composite services
   getIt.registerLazySingleton<LocationService>(() => mocks.location);
@@ -235,6 +252,10 @@ Future<MockContainer> setupTestServiceLocator() async {
       stackTrace: any(named: 'stackTrace'),
     ),
   ).thenAnswer((_) async {});
+  when(
+    () => mocks.offlineQueue.registerHandler(any(), any()),
+  ).thenReturn(null);
+  when(() => mocks.offlineQueue.enqueue(any())).thenAnswer((_) async {});
   when(
     () => mocks.dismissalStorage.wasDismissedRecently(any()),
   ).thenAnswer((_) async => false);

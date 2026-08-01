@@ -10,6 +10,7 @@ import 'package:bagtrip/models/trip_share.dart';
 import 'package:bagtrip/models/user.dart';
 import 'package:bagtrip/models/weather_summary.dart';
 import 'package:bagtrip/models/feedback.dart';
+import 'package:bagtrip/models/home_summary.dart';
 import 'package:bagtrip/models/manual_flight.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -262,8 +263,9 @@ void stubAuthenticated(MockContainer mocks, {User? user}) {
 }
 
 /// Stubs home with no trips → HomeIdle (no trips).
-void stubEmptyHome(MockContainer mocks) {
+void stubEmptyHome(MockContainer mocks, {User? user}) {
   _stubTripsPaginated(mocks);
+  _stubHomeSummary(mocks, user: user);
 }
 
 /// Stubs home with an ongoing trip → HomeActiveTrip.
@@ -272,8 +274,16 @@ void stubActiveTripHome(
   Trip activeTrip, {
   List<Activity> activities = const [],
   WeatherSummary? weather,
+  User? user,
 }) {
   _stubTripsPaginated(mocks, ongoing: [activeTrip]);
+  _stubHomeSummary(
+    mocks,
+    ongoing: [activeTrip],
+    activeTripActivities: activities,
+    activeTripWeather: weather,
+    user: user,
+  );
 
   when(
     () => mocks.activity.getActivities(activeTrip.id),
@@ -295,8 +305,34 @@ void stubTripManagerHome(
   MockContainer mocks, {
   List<Trip> planned = const [],
   List<Trip> completed = const [],
+  User? user,
 }) {
   _stubTripsPaginated(mocks, planned: planned, completed: completed);
+  _stubHomeSummary(mocks, planned: planned, completed: completed, user: user);
+}
+
+/// Stubs the aggregated `GET /home` read consumed by HomeBloc (SMP327-021).
+void _stubHomeSummary(
+  MockContainer mocks, {
+  List<Trip> ongoing = const [],
+  List<Trip> planned = const [],
+  List<Trip> completed = const [],
+  List<Activity> activeTripActivities = const [],
+  WeatherSummary? activeTripWeather,
+  User? user,
+}) {
+  when(() => mocks.home.getHome()).thenAnswer(
+    (_) async => Success(
+      HomeSummary(
+        ongoingTrips: ongoing,
+        plannedTrips: planned,
+        completedTrips: completed,
+        user: user ?? makeUser(),
+        activeTripActivities: activeTripActivities,
+        activeTripWeather: activeTripWeather,
+      ),
+    ),
+  );
 }
 
 void _stubTripsPaginated(
